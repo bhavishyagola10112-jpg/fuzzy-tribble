@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root {
+  --bg: #0a0a0a;
+  --card: rgba(20,20,20,0.7);
+  --text: #fff;
+  --accent: #0ff;
+  --hover: #22ffff;
+  --glow: #0ff;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#0a0a0a;
+  font-family:'Segoe UI', sans-serif;
+  flex-direction:column;
+  color:var(--text);
+}
+
+.app{
+  width:100%;
+  max-width:500px;
+  padding:20px;
+  text-align:center;
+}
+
+#display{
+  width:100%;
+  background: var(--card);
+  backdrop-filter: blur(15px);
+  border-radius:25px;
+  padding:25px 20px;
+  font-size:32px;
+  margin-bottom:25px;
+  text-align:right;
+  min-height:70px;
+  box-shadow: 0 0 30px var(--glow);
+  overflow-x:auto;
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:12px;
+}
+
+button{
+  background: linear-gradient(145deg,#111,#222);
+  color: var(--text);
+  border: none;
+  border-radius:18px;
+  padding:18px 0;
+  font-size:16px;
+  cursor:pointer;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  box-shadow: 0 0 10px var(--glow), 0 4px 12px rgba(0,0,0,0.5);
+  transition: all 0.2s ease;
+  text-shadow: 0 0 4px #0ff;
+}
+
+button:hover{
+  box-shadow: 0 0 25px var(--hover), 0 4px 14px rgba(0,0,0,0.6);
+  transform: translateY(-2px);
+  color: var(--hover);
+}
+
+button:active{
+  transform: translateY(1px);
+  box-shadow: 0 0 15px var(--hover), 0 2px 8px rgba(0,0,0,0.6);
+}
+
+footer{
+  width:100%;
+  margin-top:20px;
+  overflow:hidden;
+}
+
+.slider{
+  white-space:nowrap;
+  animation:slide 12s linear infinite;
+  font-weight:700;
+}
+
+.slider span{
+  padding-right:60px;
+  background:linear-gradient(90deg,#0ff,#0ff6,#0ff,#0ff6);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+@keyframes slide{
+  from{transform:translateX(100%)}
+  to{transform:translateX(-100%)}
+}
+
+@media(max-width:600px){
+  button{font-size:14px;padding:14px 0;}
+  #display{font-size:24px;padding:20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div id="display"></div>
+
+  <div class="controls">
+    <!-- Row 1 -->
+    <button onclick="clearDisplay()"><i class="fa-solid fa-trash"></i></button>
+    <button onclick="appendOperator('(')">(</button>
+    <button onclick="appendOperator(')')">)</button>
+    <button onclick="appendOperator('/')"><i class="fa-solid fa-divide"></i></button>
+    <button onclick="appendOperator('*')"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="appendOperator('-')"><i class="fa-solid fa-minus"></i></button>
+
+    <!-- Row 2 -->
+    <button onclick="appendNumber('7')">7</button>
+    <button onclick="appendNumber('8')">8</button>
+    <button onclick="appendNumber('9')">9</button>
+    <button onclick="appendOperator('+')"><i class="fa-solid fa-plus"></i></button>
+    <button onclick="appendFunction('Math.sin')">sin</button>
+    <button onclick="appendFunction('Math.cos')">cos</button>
+
+    <!-- Row 3 -->
+    <button onclick="appendNumber('4')">4</button>
+    <button onclick="appendNumber('5')">5</button>
+    <button onclick="appendNumber('6')">6</button>
+    <button onclick="appendOperator('%')"><i class="fa-solid fa-percent"></i></button>
+    <button onclick="appendFunction('Math.tan')">tan</button>
+    <button onclick="appendFunction('Math.sqrt')">√</button>
+
+    <!-- Row 4 -->
+    <button onclick="appendNumber('1')">1</button>
+    <button onclick="appendNumber('2')">2</button>
+    <button onclick="appendNumber('3')">3</button>
+    <button onclick="appendOperator('**')"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+    <button onclick="appendConstant('Math.PI')">π</button>
+    <button onclick="appendConstant('Math.E')">e</button>
+
+    <!-- Row 5 -->
+    <button onclick="appendNumber('0')">0</button>
+    <button onclick="appendNumber('.')"><i class="fa-solid fa-circle-dot"></i></button>
+    <button onclick="calculate()"><i class="fa-solid fa-equals"></i></button>
+  </div>
+
+</div>
+
+<footer>
+  <div class="slider">
+    <span>If there is any fault in any tool please let us know</span>
+  </div>
+</footer>
+
+<script>
+const display = document.getElementById('display');
+let current = '';
+
+function appendNumber(num){ current += num; updateDisplay(); }
+function appendOperator(op){ current += op; updateDisplay(); }
+function appendFunction(fn){ current += fn+'('; updateDisplay(); }
+function appendConstant(c){ current += c; updateDisplay(); }
+
+function clearDisplay(){ current=''; updateDisplay(); }
+
+function calculate(){
+  try{
+    const result = Function('"use strict";return ('+current+')')();
+    current = result.toString();
+  }catch{
+    current = "Error";
+  }
+  updateDisplay();
+}
+
+function updateDisplay(){ display.textContent = current || '0'; }
+
+// default
+updateDisplay();
+</script>
+
+</body>
+</html>
